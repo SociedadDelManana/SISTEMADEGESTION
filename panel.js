@@ -804,8 +804,7 @@
   function renderChooser() {
     const cards = TYPE_KEYS.map((k) => `
       <button type="button" class="type-card" data-type="${k}">
-        <span class="badge badge-${k}">${escapeHtml(TYPES[k].short)}</span>
-        <span class="type-card-title">${escapeHtml(TYPES[k].label)}</span>
+        <span class="badge badge-general">${escapeHtml(TYPES[k].label)}</span>
         <span class="type-card-desc">${escapeHtml(TYPES[k].desc)}</span>
       </button>`).join("");
     return `

@@ -20,7 +20,7 @@
   --danger: #b3382a;
   --danger-soft: rgba(179, 56, 42, 0.08);
 
-  /* Compatibilidad con estilos inline generados por panel.js */
+  
   --bg-void: var(--gray-50);
   --panel: var(--white);
   --panel-2: var(--gray-50);
@@ -52,7 +52,7 @@ body {
 
 .hidden { display: none !important; }
 
-/* ---------- Gate (comprobación de sesión) ---------- */
+
 
 .gate {
   min-height: 100svh;
@@ -76,7 +76,7 @@ body {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- Topbar ---------- */
+
 
 .topbar {
   display: flex;
@@ -119,7 +119,7 @@ body {
   border: 1px solid var(--gray-200);
 }
 
-/* ---------- Layout de dos columnas ---------- */
+
 
 .layout {
   display: grid;
@@ -135,7 +135,7 @@ body {
   .layout { grid-template-columns: 1fr; }
 }
 
-/* ---------- Panel de lista ---------- */
+
 
 .list-pane {
   background: var(--white);
@@ -194,7 +194,7 @@ body {
   display: flex; gap: 8px; flex-wrap: wrap;
 }
 
-/* ---------- Panel de detalle ---------- */
+
 
 .detail-pane {
   background: var(--white);
@@ -242,7 +242,7 @@ body {
   margin: 0 0 24px;
 }
 
-/* ---------- Bloques de información personal ---------- */
+
 
 .info-grid {
   display: grid;
@@ -287,7 +287,7 @@ body {
 }
 .field { margin-bottom: 14px; }
 
-/* ---------- Secciones repetibles ---------- */
+
 
 .section-block {
   border-top: 1px solid var(--gray-200);
@@ -387,7 +387,7 @@ body {
 }
 .btn-add-entry:hover { border-color: var(--navy-600); background: var(--navy-soft); }
 
-/* ---------- Botones genéricos ---------- */
+
 
 .btn-primary, .btn-ghost, .btn-danger {
   border: none;
@@ -419,7 +419,7 @@ body {
   border-top: 1px solid var(--gray-200);
 }
 
-/* ---------- Diálogo de confirmación ---------- */
+
 
 .dialog-overlay {
   position: fixed; inset: 0;
@@ -440,7 +440,7 @@ body {
 .dialog p { color: var(--gray-700); font-size: 13.5px; margin: 0 0 20px; }
 .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; }
 
-/* ---------- Toast ---------- */
+
 
 .toast {
   position: fixed;
@@ -467,9 +467,7 @@ body {
   .topbar { padding: 12px 16px; }
 }
 
-/* =====================================================
-   Tipos de expediente (general / niño sano / psicológico)
-   ===================================================== */
+
 
 .list-pane-head { flex-direction: column; }
 .list-pane-head-row { display: flex; gap: 8px; }
@@ -487,7 +485,7 @@ body {
 }
 .type-filter:focus { border-color: var(--navy-600); background: var(--white); box-shadow: 0 0 0 3px var(--navy-soft-2); }
 
-/* Etiquetas de tipo */
+
 .badge {
   display: inline-block;
   font-family: var(--font-mono);
@@ -503,6 +501,8 @@ body {
 }
 .badge-general { background: var(--navy-soft-2); color: var(--navy-800); }
 .badge-nino_sano { background: rgba(74, 120, 150, 0.16); color: var(--navy-700); border-color: rgba(74, 120, 150, 0.3); }
+.badge-nutricion { background: #e4f1e6; color: #285539; border-color: #b8d6be; }
+.badge-fisioterapia { background: #e1eef4; color: #24536b; border-color: #b1cfdd; }
 .badge-psicologico { background: var(--gray-100); color: var(--gray-700); border-color: var(--gray-300); }
 
 .expediente-item-top {
@@ -516,7 +516,7 @@ body {
 
 .detail-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-/* Selector de tipo al crear */
+
 .type-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -546,21 +546,21 @@ body {
 .type-card-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--navy-900); }
 .type-card-desc { font-size: 12.5px; line-height: 1.5; color: var(--gray-700); }
 
-/* Bloques de campos */
+
 .fields-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .info-grid .field { margin-bottom: 0; }
 .field-wide, .info-field-wide { grid-column: 1 / -1; }
 .info-value { white-space: pre-wrap; overflow-wrap: anywhere; }
 .section-block.first { border-top: none; padding-top: 0; margin-top: 0; }
 
-/* Registros repetibles (los campos ahora usan el mismo estilo que el resto) */
+
 .entry-card-edit-grid { flex: 1; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .entry-field { margin-bottom: 0; }
 .entry-field textarea { min-height: 54px; }
 .ef-wide { grid-column: 1 / -1; }
 .entry-card-fields > div { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Firma (nombre de quien dio la consulta y número de junta) */
+
 .signature-block {
   width: 240px;
   max-width: 100%;
@@ -575,11 +575,9 @@ body {
 .signature-block input { text-align: right; font-size: 13px; padding: 7px 10px; }
 .signature-block .info-value { font-size: 13.5px; }
 
-/* =====================================================
-   Curvas de crecimiento OMS
-   ===================================================== */
 
-/* Campos que se calculan solos */
+
+
 .field input[readonly] {
   background: var(--gray-100);
   color: var(--navy-800);

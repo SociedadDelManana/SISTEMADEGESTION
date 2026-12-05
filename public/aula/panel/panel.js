@@ -448,11 +448,7 @@
           area("logros", "Objetivos alcanzados y limitaciones persistentes"),
           area("decision", "Decisión clínica y ajustes al plan"),
         ]),
-        group("Alta o derivación", [
-          date("fecha_alta", "Fecha"), text("motivo_alta", "Motivo de cierre o referencia"),
-          area("estado_alta", "Estado funcional al cierre y objetivos pendientes"),
-          area("continuidad", "Programa domiciliario, seguimiento y profesional de referencia"),
-        ]),
+        group("Alta", [date("fecha_alta", "Fecha de alta")]),
         firmaProfesional("Nombre del fisioterapeuta"),
       ],
     },
@@ -808,8 +804,7 @@
   function renderChooser() {
     const cards = TYPE_KEYS.map((k) => `
       <button type="button" class="type-card" data-type="${k}">
-        <span class="badge badge-${k}">${escapeHtml(TYPES[k].short)}</span>
-        <span class="type-card-title">${escapeHtml(TYPES[k].label)}</span>
+        <span class="badge badge-general">${escapeHtml(TYPES[k].label)}</span>
         <span class="type-card-desc">${escapeHtml(TYPES[k].desc)}</span>
       </button>`).join("");
     return `

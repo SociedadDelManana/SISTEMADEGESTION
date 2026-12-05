@@ -138,6 +138,34 @@
     return `Ansiedad: ${total}/56 · Psíquica: ${total - somatica}/28 · Somática: ${somatica}/28`;
   }
 
+  function calcularImc(peso, talla) {
+    const kg = Number(peso);
+    const cm = Number(talla);
+    if (!(kg > 0 && cm > 0)) return "";
+    const imc = kg / ((cm / 100) ** 2);
+    return Number.isFinite(imc) ? imc.toFixed(1) : "";
+  }
+
+  function identificacionClinica() {
+    return group("Identificación y primera consulta", [
+      text("nombre", "Nombre completo", { required: true }), text("dui", "DUI"),
+      date("fecha_nacimiento", "Fecha de nacimiento"), text("edad", "Edad (indicar años o meses)"),
+      select("sexo", "Sexo", ["Femenino", "Masculino", "Otro"]),
+      text("telefono", "Teléfono"), text("residencia", "Lugar de residencia"), text("ocupacion", "Ocupación o actividad habitual"),
+      text("responsable", "Representante o persona cuidadora, si corresponde"),
+      text("contacto_emergencia", "Contacto de emergencia, parentesco y teléfono"),
+      date("fecha_ingreso", "Fecha de evaluación"), text("referido", "Procedencia o profesional que refiere"),
+      text("consulta_por", "Motivo de consulta", { wide: true, maxlength: 500 }),
+      area("expectativas", "Qué espera lograr la persona"), area("consentimiento", "Consentimiento y acuerdos de atención"),
+    ]);
+  }
+
+  function firmaProfesional(profesion) {
+    return { ...group("Profesional responsable", [
+      text("medico_nombre", profesion), text("numero_junta", "Número de junta"),
+    ]), signature: true };
+  }
+
   const TYPES = {
     general: {
       label: "Medicina general",
@@ -270,6 +298,158 @@
           text("proxima_cita_motivo", "Motivo"),
         ]),
         firma(),
+      ],
+    },
+
+    nutricion: {
+      label: "Expediente de nutrición",
+      short: "Nutrición",
+      desc: "Evaluación alimentaria, antropometría, plan nutricional y controles.",
+      blocks: [
+        identificacionClinica(),
+        group("Historia clínica y nutricional", [
+          area("antecedentes", "Enfermedades, cirugías y antecedentes familiares"),
+          area("tratamientos", "Medicamentos y suplementos (dosis y horario)"),
+          area("alergias", "Alergias, alimento implicado y reacción"),
+          area("intolerancias", "Intolerancias y síntomas digestivos"),
+          area("peso_previo", "Peso habitual, cambios recientes y período"),
+          area("etapa", "Etapa de vida, embarazo, lactancia o alimentación infantil, si corresponde"),
+          area("dietas_previas", "Tratamientos nutricionales previos y resultados"),
+          area("actividad", "Actividad física, descanso y rutina diaria"),
+        ]),
+        group("Historia alimentaria y entorno", [
+          area("patron", "Horarios, frecuencia de consumo y porciones habituales"),
+          area("liquidos", "Agua, otras bebidas y alcohol"),
+          area("preferencias", "Preferencias, prácticas culturales y restricciones"),
+          area("acceso", "Disponibilidad de alimentos, presupuesto y preparación en casa"),
+          area("conducta", "Apetito, saciedad y relación con la comida"),
+          area("via", "Vía de alimentación, textura, masticación y deglución"),
+        ]),
+        list("recordatorios", "Recordatorio de 24 horas", [
+          date("fecha", "Día de consumo"), time("hora", "Hora"), text("tiempo", "Tiempo de comida o refrigerio"),
+          area("alimentos", "Alimentos, bebidas y preparación"), text("porcion", "Cantidad o medida casera"),
+          text("contexto", "Lugar y circunstancias"),
+        ]),
+        list("antropometria", "Mediciones antropométricas", [
+          date("fecha"), num("peso", "Peso (kg)", { step: "any", min: 0 }),
+          num("talla", "Talla o longitud (cm)", { step: "any", min: 0 }),
+          num("cintura", "Perímetro de cintura (cm)", { step: "any", min: 0 }),
+          num("brazo", "Perímetro braquial (cm)", { step: "any", min: 0 }),
+          text("imc", "IMC (kg/m²)", { computed: true }),
+          text("referencia", "Indicador, referencia por edad y puntaje Z o percentil, si corresponde"),
+          area("condiciones", "Método, condiciones de medición y otras medidas"),
+        ]),
+        group("Exploración y tamizaje nutricional", [
+          area("exploracion", "Masa muscular, tejido adiposo, edema, hidratación y otros hallazgos"),
+          area("signos", "Signos vitales y hallazgos pertinentes"),
+          area("tamizaje", "Instrumento de tamizaje, fecha, resultado y valoración"),
+        ]),
+        list("laboratorios", "Resultados de laboratorio", [
+          date("fecha"), text("prueba", "Prueba"), text("resultado", "Resultado y unidad"),
+          text("referencia", "Intervalo del laboratorio"), area("interpretacion", "Interpretación clínica"),
+        ]),
+        list("diagnosticos_nutricionales", "Diagnóstico nutricional", [
+          date("fecha"), text("problema", "Problema nutricional"),
+          area("etiologia", "Causa o factores relacionados"), area("evidencia", "Signos y síntomas que lo sustentan"),
+        ]),
+        list("planes", "Plan de alimentación e intervención", [
+          date("fecha"), text("profesional", "Nutricionista responsable"),
+          area("objetivos", "Objetivos acordados, indicador y plazo"),
+          area("requerimientos", "Requerimientos de energía, proteína y líquidos, con unidades y método"),
+          area("prescripcion", "Plan alimentario, distribución, preparaciones y porciones"),
+          area("apoyo", "Suplementación o soporte nutricional indicado"),
+          area("educacion", "Educación alimentaria y acuerdos con la persona o su familia"),
+        ]),
+        list("controles", "Controles de nutrición", [
+          date("fecha"), text("profesional", "Nutricionista responsable"),
+          area("evolucion", "Cambios en ingesta, síntomas y tolerancia"),
+          area("indicadores", "Evolución de medidas, laboratorios y metas"),
+          area("barreras", "Dificultades, recursos y cumplimiento del plan"),
+          area("ajustes", "Ajustes acordados"), date("proxima", "Próximo control"),
+        ]),
+        group("Cierre o derivación", [
+          date("fecha_cierre", "Fecha"), area("resultado_final", "Motivo, resultados y metas pendientes"),
+          area("continuidad", "Indicaciones, referencia y continuidad del cuidado"),
+        ]),
+        firmaProfesional("Nombre del nutricionista"),
+      ],
+    },
+
+    fisioterapia: {
+      label: "Expediente de fisioterapia",
+      short: "Fisioterapia",
+      desc: "Evaluación del movimiento y la función, tratamiento por sesión y reevaluaciones.",
+      blocks: [
+        identificacionClinica(),
+        group("Historia del problema", [
+          area("historia", "Inicio, mecanismo de lesión y evolución"),
+          area("diagnostico_medico", "Diagnóstico de referencia y estudios disponibles"),
+          area("antecedentes", "Antecedentes médicos, quirúrgicos, lesiones y caídas"),
+          area("medicacion", "Medicamentos, alergias y tratamientos previos"),
+          area("precauciones", "Precauciones, restricciones de carga y contraindicaciones"),
+          area("alertas", "Signos de alarma evaluados y conducta adoptada"),
+        ]),
+        list("dolor", "Evaluación del dolor", [
+          date("fecha"), text("region", "Localización, lado e irradiación"),
+          text("caracter", "Carácter y comportamiento a lo largo del día"),
+          num("reposo", "Intensidad en reposo (0–10)", { min: 0, max: 10 }),
+          num("movimiento", "Intensidad con movimiento (0–10)", { min: 0, max: 10 }),
+          area("factores", "Actividad que lo provoca, agravantes y alivio"),
+        ]),
+        group("Examen físico y funcional", [
+          area("signos", "Signos vitales y respuesta al esfuerzo"),
+          area("inspeccion", "Postura, alineación, piel, cicatrices y edema"),
+          area("palpacion", "Palpación y sensibilidad local"),
+          area("neurologico", "Sensibilidad, tono, reflejos y coordinación"),
+          area("cardiorrespiratorio", "Patrón respiratorio, tolerancia al ejercicio y fatiga"),
+          area("marcha", "Marcha, equilibrio, transferencias y ayudas técnicas"),
+          area("funcion", "Autonomía antes y después del inicio del problema"),
+          area("participacion", "Actividades limitadas, trabajo, participación y barreras del entorno"),
+        ]),
+        list("mediciones", "Movilidad y fuerza", [
+          date("fecha"), text("segmento", "Articulación, movimiento o grupo muscular"),
+          select("lado", "Lado", ["Derecho", "Izquierdo", "Bilateral", "Línea media"]),
+          text("activo", "Rango activo (°)"), text("pasivo", "Rango pasivo (°)"),
+          text("fuerza", "Fuerza, escala o unidad utilizada"),
+          area("metodo", "Posición, instrumento, dolor y compensaciones"),
+        ]),
+        list("pruebas_funcionales", "Pruebas clínicas y escalas funcionales", [
+          date("fecha"), text("prueba", "Prueba o escala"), text("resultado", "Resultado, puntaje o unidad"),
+          area("condiciones", "Condiciones de aplicación e interpretación"),
+        ]),
+        group("Diagnóstico funcional y pronóstico", [
+          area("diagnostico_funcional", "Diagnóstico fisioterapéutico"),
+          area("problemas", "Deficiencias y limitaciones prioritarias"),
+          area("pronostico", "Pronóstico funcional y factores que influyen en la recuperación"),
+        ]),
+        list("metas", "Objetivos funcionales", [
+          date("fecha"), text("actividad", "Actividad que la persona desea recuperar"),
+          text("inicial", "Capacidad inicial"), text("meta", "Meta medible"), date("plazo", "Fecha prevista"),
+        ]),
+        list("planes", "Plan de tratamiento", [
+          date("fecha"), text("profesional", "Fisioterapeuta responsable"),
+          area("intervenciones", "Intervenciones previstas y dosificación"),
+          text("frecuencia", "Frecuencia y duración previstas"),
+          area("domicilio", "Programa en casa, instrucciones y precauciones"),
+          date("reevaluacion", "Fecha prevista de reevaluación"),
+        ]),
+        list("sesiones", "Registro de sesiones", [
+          date("fecha"), text("profesional", "Fisioterapeuta responsable"),
+          area("subjetivo", "Cambios referidos desde la última sesión"),
+          area("objetivo", "Hallazgos antes del tratamiento"),
+          area("tratamiento", "Técnicas, ejercicios, región tratada y dosis aplicada"),
+          area("respuesta", "Respuesta al tratamiento e incidencias"),
+          area("siguiente", "Ajustes, indicaciones en casa y plan para la siguiente sesión"),
+          date("proxima", "Próxima cita"),
+        ]),
+        list("reevaluaciones", "Reevaluaciones funcionales", [
+          date("fecha"), text("profesional", "Fisioterapeuta responsable"),
+          area("comparacion", "Comparación con la evaluación inicial"),
+          area("logros", "Objetivos alcanzados y limitaciones persistentes"),
+          area("decision", "Decisión clínica y ajustes al plan"),
+        ]),
+        group("Alta", [date("fecha_alta", "Fecha de alta")]),
+        firmaProfesional("Nombre del fisioterapeuta"),
       ],
     },
 
@@ -805,12 +985,14 @@
       return `<select aria-label="${escapeHtml(f.label)}" ${attr}="${f.name}">${opts}</select>`;
     }
     if (f.type === "textarea") {
-      return `<textarea ${attr}="${f.name}" rows="2">${v}</textarea>`;
+      return `<textarea aria-label="${escapeHtml(f.label)}" ${attr}="${f.name}" rows="2">${v}</textarea>`;
     }
     if (f.computed) {
       return `<input type="text" ${attr}="${f.name}" value="${v}" readonly tabindex="-1" placeholder="automático">`;
     }
-    return `<input type="${f.type}" ${attr}="${f.name}" value="${v}"${f.required ? " required" : ""}${f.inputmode ? ` inputmode="${f.inputmode}"` : ""}${f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : ""}>`;
+    const limites = ["min", "max", "step", "maxlength"].filter(k => f[k] !== undefined)
+      .map(k => ` ${k}="${escapeHtml(f[k])}"`).join("");
+    return `<input aria-label="${escapeHtml(f.label)}"${limites} type="${f.type}" ${attr}="${f.name}" value="${v}"${f.required ? " required" : ""}${f.inputmode ? ` inputmode="${f.inputmode}"` : ""}${f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : ""}>`;
   }
 
   function renderEntryRow(block, item, idx) {
@@ -899,6 +1081,7 @@
         card.querySelectorAll("[data-field]").forEach((el) => {
           item[el.getAttribute("data-field")] = el.value;
         });
+        if (key === "antropometria") item.imc = calcularImc(item.peso, item.talla);
         return item;
       });
     });
@@ -906,6 +1089,14 @@
 
   function wireForm(isNew) {
     const form = $("expedienteForm");
+    form.addEventListener("input", (event) => {
+      if (!event.target.matches('[data-field="peso"], [data-field="talla"]')) return;
+      const card = event.target.closest('[data-list="antropometria"] .entry-card');
+      if (!card) return;
+      card.querySelector('[data-field="imc"]').value = calcularImc(
+        card.querySelector('[data-field="peso"]').value, card.querySelector('[data-field="talla"]').value
+      );
+    });
     form.addEventListener("input", scheduleGrowth);
     form.addEventListener("change", scheduleGrowth);
 

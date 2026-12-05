@@ -8,35 +8,31 @@
     item: (id) => `/aula/api/expedientes/${id}`,
   };
 
-  // Columnas reales de la tabla que comparten los tres tipos de expediente.
   const COLUMN_SCALARS = ["nombre", "sexo", "edad", "fecha_nacimiento", "dui", "consulta_por"];
-  // Columnas propias de Medicina general (vienen de la base original y NO se mueven).
+
   const GENERAL_COLUMNS = [
     "fecha_consulta", "hora_inicio_hc", "presente_enfermedad", "examen_fisico",
     "medico_nombre", "numero_junta",
   ];
-  // Secciones históricas de Medicina general: siguen en sus propias columnas.
+
   const LEGACY_LISTS = [
     "antecedentes", "alergias", "medicamentos", "signos_vitales", "consultas",
     "diagnosticos", "tratamientos", "seguimientos", "actividades",
   ];
 
-  // ---------- Constructores de campos ----------
   const text = (name, label, o = {}) => ({ name, label, type: "text", ...o });
   const area = (name, label, o = {}) => ({ name, label, type: "textarea", ...o });
   const date = (name, label = "Fecha", o = {}) => ({ name, label, type: "date", ...o });
   const time = (name, label, o = {}) => ({ name, label, type: "time", ...o });
   const num = (name, label, o = {}) => ({ name, label, type: "number", ...o });
   const select = (name, label, options, o = {}) => ({ name, label, type: "select", options: ["", ...options], ...o });
-  // Bloque de campos únicos (se llenan una vez por expediente)
+
   const group = (title, fields) => ({ kind: "fields", title, fields });
-  // Bloque de registros repetibles (se pueden agregar tantos como se necesite)
+
   const list = (key, title, fields) => ({ kind: "list", key, title, fields });
-  // Bloque de curvas OMS (no guarda datos propios: se dibuja con lo que hay en "Crecimiento")
+
   const growth = (title) => ({ kind: "growth", title });
 
-  // Bloque de firma al final del expediente (nombre de quien dio la consulta + número de junta).
-  // Se llena en blanco; lo escribe quien atiende.
   const firma = () => ({
     ...group("Firma", [
       text("medico_nombre", "Nombre de quien dio la consulta"),
@@ -58,7 +54,118 @@
     area("ef_neurologico", "Neurológico"),
   ];
 
-  // ---------- Definición de los tres tipos de expediente ----------
+  const nivelesHamilton = ["0 · Ausente", "1 · Leve", "2 · Moderado", "3 · Grave", "4 · Muy grave o incapacitante"];
+  const respuestasBeck = ["Verdadero", "Falso"];
+  const itemsHamilton = [
+    "Estado de ánimo ansioso",
+    "Tensión",
+    "Temores",
+    "Insomnio",
+    "Funciones intelectuales (concentración y memoria)",
+    "Estado de ánimo deprimido",
+    "Síntomas somáticos musculares",
+    "Síntomas somáticos sensoriales",
+    "Síntomas cardiovasculares",
+    "Síntomas respiratorios",
+    "Síntomas gastrointestinales",
+    "Síntomas genitourinarios",
+    "Síntomas autónomos",
+    "Comportamiento durante la entrevista"
+  ];
+  const guiaHamilton = [
+    "Preocupaciones, anticipación de lo peor, aprensión (anticipación temerosa), irritabilidad",
+    "Sensación de tensión, imposibilidad de relajarse, reacciones con sobresalto, llanto fácil, temblores, sensación de inquietud.",
+    "A la oscuridad, a los desconocidos, a quedarse solo, a los animales grandes, al tráfico, a las multitudes.",
+    "Dificultad para dormirse, sueño interrumpido, sueño insatisfactorio y cansancio al despertar.",
+    "Dificultad para concentrarse, mala memoria.",
+    "Pérdida de interés, insatisfacción en las diversiones, depresión, despertar prematuro, cambios de humor durante el día.",
+    "Dolores y molestias musculares, rigidez muscular, contracciones musculares, sacudidas clónicas, crujir de dientes, voz temblorosa.",
+    "Zumbidos de oídos, visión borrosa, sofocos y escalofríos, sensación de debilidad, sensación de hormigueo.",
+    "Taquicardia, palpitaciones, dolor en el pecho, latidos vasculares, sensación de desmayo, extrasístole.",
+    "Opresión o constricción en el pecho, sensación de ahogo, suspiros, disnea.",
+    "Dificultad para tragar, gases, dispepsia: dolor antes y después de comer, sensación de ardor, sensación de estómago lleno, vómitos acuosos, vómitos, sensación de estómago vacío, digestión lenta, borborigmos (ruido intestinal), diarrea, pérdida de peso, estreñimiento.",
+    "Micción frecuente, micción urgente, amenorrea, menorragia, aparición de la frigidez, eyaculación precoz, ausencia de erección, impotencia.",
+    "Boca seca, rubor, palidez, tendencia a sudar, vértigos, cefaleas de tensión, piloerección (pelos de punta)",
+    "Tenso, no relajado, agitación nerviosa: manos, dedos cogidos, apretados, tics, enrollar un pañuelo; inquietud; pasearse de un lado a otro, temblor de manos, ceño fruncido, cara tirante, aumento del tono muscular, suspiros, palidez facial. Tragar saliva, eructar, taquicardia de reposo, frecuencia respiratoria por encima de 20 res/min, sacudidas enérgicas de tendones, temblor, pupilas dilatadas, exoftalmos (proyección anormal del globo del ojo), sudor, tics en los párpados."
+];
+  const itemsBeck = [
+    "Espero el futuro con esperanza y entusiasmo",
+    "Puedo darme por vencido, renunciar, ya que no puedo hacer mejor las cosas por mí mismo",
+    "Cuando las cosas van mal me alivia saber que las cosas no pueden permanecer tiempo así",
+    "No puedo imaginar cómo será mi vida dentro de 10 años",
+    "Tengo bastante tiempo para llevar a cabo las cosas que quisiera poder hacer",
+    "En el futuro puedo conseguir lo que me pueda interesar",
+    "Mi futuro me parece oscuro",
+    "Espero más cosas buenas de la vida que lo que la gente suele conseguir por término medio",
+    "No logro hacer que las cosas cambien, y no existen razones para creer que pueda en el futuro",
+    "Mis pasadas experiencias me han preparado bien para mi futuro",
+    "Todo lo que puedo ver por delante de mi es más desagradable que agradable",
+    "No espero conseguir lo que realmente deseo",
+    "Cuando miro hacia el futuro, espero que seré más feliz de lo que soy ahora",
+    "Las cosas no marchan como yo quisiera",
+    "Tengo una gran confianza en el futuro",
+    "Nunca consigo lo que deseo, por lo que es absurdo desear cualquier cosa",
+    "Es muy improbable que pueda lograr una satisfacción real en el futuro",
+    "El futuro me parece vago e incierto",
+    "Espero más bien épocas buenas que malas",
+    "No merece la pena que intente conseguir algo que desee, porque probablemente no lo lograré"
+  ];
+  const beckPuntuaFalso = new Set([1, 3, 5, 6, 8, 10, 13, 15, 19]);
+
+  function escala(key, title, items, options, instructions) {
+    const preguntas = items.map((item, i) =>
+      select("item_" + (i + 1), (i + 1) + ". " + item, options, { wide: true, hint: key === "hamilton" ? guiaHamilton[i] : "" })
+    );
+    return {
+      ...list(key, title, [
+        date("fecha", "Fecha de aplicación"), text("profesional", "Profesional responsable"),
+        ...preguntas, area("observaciones", "Observaciones clínicas"),
+      ]),
+      items, options, instructions,
+    };
+  }
+
+  function resultadoEscala(block, registro) {
+    const valores = block.items.map((_, i) => block.options.indexOf(registro["item_" + (i + 1)]));
+    const contestadas = valores.filter(v => v >= 0).length;
+    if (contestadas < valores.length) return `Pendiente · ${contestadas} de ${valores.length} respuestas`;
+    if (block.key === "beck") {
+      const total = valores.filter((v, i) => v === (beckPuntuaFalso.has(i + 1) ? 1 : 0)).length;
+      return `Desesperanza: ${total}/20`;
+    }
+    const total = valores.reduce((a, b) => a + b, 0);
+    const somatica = valores.slice(6, 13).reduce((a, b) => a + b, 0);
+    return `Ansiedad: ${total}/56 · Psíquica: ${total - somatica}/28 · Somática: ${somatica}/28`;
+  }
+
+  function calcularImc(peso, talla) {
+    const kg = Number(peso);
+    const cm = Number(talla);
+    if (!(kg > 0 && cm > 0)) return "";
+    const imc = kg / ((cm / 100) ** 2);
+    return Number.isFinite(imc) ? imc.toFixed(1) : "";
+  }
+
+  function identificacionClinica() {
+    return group("Identificación y primera consulta", [
+      text("nombre", "Nombre completo", { required: true }), text("dui", "DUI"),
+      date("fecha_nacimiento", "Fecha de nacimiento"), text("edad", "Edad (indicar años o meses)"),
+      select("sexo", "Sexo", ["Femenino", "Masculino", "Otro"]),
+      text("telefono", "Teléfono"), text("residencia", "Lugar de residencia"), text("ocupacion", "Ocupación o actividad habitual"),
+      text("responsable", "Representante o persona cuidadora, si corresponde"),
+      text("contacto_emergencia", "Contacto de emergencia, parentesco y teléfono"),
+      date("fecha_ingreso", "Fecha de evaluación"), text("referido", "Procedencia o profesional que refiere"),
+      text("consulta_por", "Motivo de consulta", { wide: true, maxlength: 500 }),
+      area("expectativas", "Qué espera lograr la persona"), area("consentimiento", "Consentimiento y acuerdos de atención"),
+    ]);
+  }
+
+  function firmaProfesional(profesion) {
+    return { ...group("Profesional responsable", [
+      text("medico_nombre", profesion), text("numero_junta", "Número de junta"),
+    ]), signature: true };
+  }
+
   const TYPES = {
     general: {
       label: "Medicina general",
@@ -126,7 +233,7 @@
           text("peso", "Peso (kg)", { inputmode: "decimal" }),
           text("talla", "Talla / estatura (cm)", { inputmode: "decimal" }),
           text("perimetro_cefalico", "Perímetro cefálico (cm)", { inputmode: "decimal" }),
-          // Se calculan solos con las tablas de la OMS
+
           text("imc", "IMC", { computed: true }),
           text("peso_edad", "Peso / edad", { computed: true }),
           text("talla_edad", "Talla / edad", { computed: true }),
@@ -194,20 +301,186 @@
       ],
     },
 
+    nutricion: {
+      label: "Expediente de nutrición",
+      short: "Nutrición",
+      desc: "Evaluación alimentaria, antropometría, plan nutricional y controles.",
+      blocks: [
+        identificacionClinica(),
+        group("Historia clínica y nutricional", [
+          area("antecedentes", "Enfermedades, cirugías y antecedentes familiares"),
+          area("tratamientos", "Medicamentos y suplementos (dosis y horario)"),
+          area("alergias", "Alergias, alimento implicado y reacción"),
+          area("intolerancias", "Intolerancias y síntomas digestivos"),
+          area("peso_previo", "Peso habitual, cambios recientes y período"),
+          area("etapa", "Etapa de vida, embarazo, lactancia o alimentación infantil, si corresponde"),
+          area("dietas_previas", "Tratamientos nutricionales previos y resultados"),
+          area("actividad", "Actividad física, descanso y rutina diaria"),
+        ]),
+        group("Historia alimentaria y entorno", [
+          area("patron", "Horarios, frecuencia de consumo y porciones habituales"),
+          area("liquidos", "Agua, otras bebidas y alcohol"),
+          area("preferencias", "Preferencias, prácticas culturales y restricciones"),
+          area("acceso", "Disponibilidad de alimentos, presupuesto y preparación en casa"),
+          area("conducta", "Apetito, saciedad y relación con la comida"),
+          area("via", "Vía de alimentación, textura, masticación y deglución"),
+        ]),
+        list("recordatorios", "Recordatorio de 24 horas", [
+          date("fecha", "Día de consumo"), time("hora", "Hora"), text("tiempo", "Tiempo de comida o refrigerio"),
+          area("alimentos", "Alimentos, bebidas y preparación"), text("porcion", "Cantidad o medida casera"),
+          text("contexto", "Lugar y circunstancias"),
+        ]),
+        list("antropometria", "Mediciones antropométricas", [
+          date("fecha"), num("peso", "Peso (kg)", { step: "any", min: 0 }),
+          num("talla", "Talla o longitud (cm)", { step: "any", min: 0 }),
+          num("cintura", "Perímetro de cintura (cm)", { step: "any", min: 0 }),
+          num("brazo", "Perímetro braquial (cm)", { step: "any", min: 0 }),
+          text("imc", "IMC (kg/m²)", { computed: true }),
+          text("referencia", "Indicador, referencia por edad y puntaje Z o percentil, si corresponde"),
+          area("condiciones", "Método, condiciones de medición y otras medidas"),
+        ]),
+        group("Exploración y tamizaje nutricional", [
+          area("exploracion", "Masa muscular, tejido adiposo, edema, hidratación y otros hallazgos"),
+          area("signos", "Signos vitales y hallazgos pertinentes"),
+          area("tamizaje", "Instrumento de tamizaje, fecha, resultado y valoración"),
+        ]),
+        list("laboratorios", "Resultados de laboratorio", [
+          date("fecha"), text("prueba", "Prueba"), text("resultado", "Resultado y unidad"),
+          text("referencia", "Intervalo del laboratorio"), area("interpretacion", "Interpretación clínica"),
+        ]),
+        list("diagnosticos_nutricionales", "Diagnóstico nutricional", [
+          date("fecha"), text("problema", "Problema nutricional"),
+          area("etiologia", "Causa o factores relacionados"), area("evidencia", "Signos y síntomas que lo sustentan"),
+        ]),
+        list("planes", "Plan de alimentación e intervención", [
+          date("fecha"), text("profesional", "Nutricionista responsable"),
+          area("objetivos", "Objetivos acordados, indicador y plazo"),
+          area("requerimientos", "Requerimientos de energía, proteína y líquidos, con unidades y método"),
+          area("prescripcion", "Plan alimentario, distribución, preparaciones y porciones"),
+          area("apoyo", "Suplementación o soporte nutricional indicado"),
+          area("educacion", "Educación alimentaria y acuerdos con la persona o su familia"),
+        ]),
+        list("controles", "Controles de nutrición", [
+          date("fecha"), text("profesional", "Nutricionista responsable"),
+          area("evolucion", "Cambios en ingesta, síntomas y tolerancia"),
+          area("indicadores", "Evolución de medidas, laboratorios y metas"),
+          area("barreras", "Dificultades, recursos y cumplimiento del plan"),
+          area("ajustes", "Ajustes acordados"), date("proxima", "Próximo control"),
+        ]),
+        group("Cierre o derivación", [
+          date("fecha_cierre", "Fecha"), area("resultado_final", "Motivo, resultados y metas pendientes"),
+          area("continuidad", "Indicaciones, referencia y continuidad del cuidado"),
+        ]),
+        firmaProfesional("Nombre del nutricionista"),
+      ],
+    },
+
+    fisioterapia: {
+      label: "Expediente de fisioterapia",
+      short: "Fisioterapia",
+      desc: "Evaluación del movimiento y la función, tratamiento por sesión y reevaluaciones.",
+      blocks: [
+        identificacionClinica(),
+        group("Historia del problema", [
+          area("historia", "Inicio, mecanismo de lesión y evolución"),
+          area("diagnostico_medico", "Diagnóstico de referencia y estudios disponibles"),
+          area("antecedentes", "Antecedentes médicos, quirúrgicos, lesiones y caídas"),
+          area("medicacion", "Medicamentos, alergias y tratamientos previos"),
+          area("precauciones", "Precauciones, restricciones de carga y contraindicaciones"),
+          area("alertas", "Signos de alarma evaluados y conducta adoptada"),
+        ]),
+        list("dolor", "Evaluación del dolor", [
+          date("fecha"), text("region", "Localización, lado e irradiación"),
+          text("caracter", "Carácter y comportamiento a lo largo del día"),
+          num("reposo", "Intensidad en reposo (0–10)", { min: 0, max: 10 }),
+          num("movimiento", "Intensidad con movimiento (0–10)", { min: 0, max: 10 }),
+          area("factores", "Actividad que lo provoca, agravantes y alivio"),
+        ]),
+        group("Examen físico y funcional", [
+          area("signos", "Signos vitales y respuesta al esfuerzo"),
+          area("inspeccion", "Postura, alineación, piel, cicatrices y edema"),
+          area("palpacion", "Palpación y sensibilidad local"),
+          area("neurologico", "Sensibilidad, tono, reflejos y coordinación"),
+          area("cardiorrespiratorio", "Patrón respiratorio, tolerancia al ejercicio y fatiga"),
+          area("marcha", "Marcha, equilibrio, transferencias y ayudas técnicas"),
+          area("funcion", "Autonomía antes y después del inicio del problema"),
+          area("participacion", "Actividades limitadas, trabajo, participación y barreras del entorno"),
+        ]),
+        list("mediciones", "Movilidad y fuerza", [
+          date("fecha"), text("segmento", "Articulación, movimiento o grupo muscular"),
+          select("lado", "Lado", ["Derecho", "Izquierdo", "Bilateral", "Línea media"]),
+          text("activo", "Rango activo (°)"), text("pasivo", "Rango pasivo (°)"),
+          text("fuerza", "Fuerza, escala o unidad utilizada"),
+          area("metodo", "Posición, instrumento, dolor y compensaciones"),
+        ]),
+        list("pruebas_funcionales", "Pruebas clínicas y escalas funcionales", [
+          date("fecha"), text("prueba", "Prueba o escala"), text("resultado", "Resultado, puntaje o unidad"),
+          area("condiciones", "Condiciones de aplicación e interpretación"),
+        ]),
+        group("Diagnóstico funcional y pronóstico", [
+          area("diagnostico_funcional", "Diagnóstico fisioterapéutico"),
+          area("problemas", "Deficiencias y limitaciones prioritarias"),
+          area("pronostico", "Pronóstico funcional y factores que influyen en la recuperación"),
+        ]),
+        list("metas", "Objetivos funcionales", [
+          date("fecha"), text("actividad", "Actividad que la persona desea recuperar"),
+          text("inicial", "Capacidad inicial"), text("meta", "Meta medible"), date("plazo", "Fecha prevista"),
+        ]),
+        list("planes", "Plan de tratamiento", [
+          date("fecha"), text("profesional", "Fisioterapeuta responsable"),
+          area("intervenciones", "Intervenciones previstas y dosificación"),
+          text("frecuencia", "Frecuencia y duración previstas"),
+          area("domicilio", "Programa en casa, instrucciones y precauciones"),
+          date("reevaluacion", "Fecha prevista de reevaluación"),
+        ]),
+        list("sesiones", "Registro de sesiones", [
+          date("fecha"), text("profesional", "Fisioterapeuta responsable"),
+          area("subjetivo", "Cambios referidos desde la última sesión"),
+          area("objetivo", "Hallazgos antes del tratamiento"),
+          area("tratamiento", "Técnicas, ejercicios, región tratada y dosis aplicada"),
+          area("respuesta", "Respuesta al tratamiento e incidencias"),
+          area("siguiente", "Ajustes, indicaciones en casa y plan para la siguiente sesión"),
+          date("proxima", "Próxima cita"),
+        ]),
+        list("reevaluaciones", "Reevaluaciones funcionales", [
+          date("fecha"), text("profesional", "Fisioterapeuta responsable"),
+          area("comparacion", "Comparación con la evaluación inicial"),
+          area("logros", "Objetivos alcanzados y limitaciones persistentes"),
+          area("decision", "Decisión clínica y ajustes al plan"),
+        ]),
+        group("Alta o derivación", [
+          date("fecha_alta", "Fecha"), text("motivo_alta", "Motivo de cierre o referencia"),
+          area("estado_alta", "Estado funcional al cierre y objetivos pendientes"),
+          area("continuidad", "Programa domiciliario, seguimiento y profesional de referencia"),
+        ]),
+        firmaProfesional("Nombre del fisioterapeuta"),
+      ],
+    },
+
     psicologico: {
       label: "Expediente psicológico",
       short: "Psicológico",
       desc: "Evaluación y seguimiento psicológico: examen mental, pruebas aplicadas, plan terapéutico y notas de sesión.",
       blocks: [
         group("Datos personales", [
-          text("nombre", "Nombre", { required: true }),
+          text("nombre", "Nombre completo", { required: true }),
           select("sexo", "Sexo", ["Femenino", "Masculino", "Otro"]),
           num("edad", "Edad"),
           date("fecha_nacimiento", "Fecha de nacimiento"),
           text("dui", "DUI"),
+          text("telefono", "Teléfono de contacto"),
+          text("residencia", "Lugar de residencia"),
+          text("contacto_emergencia", "Contacto de emergencia, parentesco y teléfono"),
+          text("responsable", "Representante o acompañante, si corresponde"),
           text("escolaridad", "Escolaridad"),
           text("ocupacion", "Ocupación"),
           select("estado_civil", "Estado civil", ["Soltero/a", "Casado/a", "Unión libre", "Divorciado/a", "Viudo/a"]),
+        ]),
+        group("Entrevista inicial", [
+          date("fecha_entrevista", "Fecha de la entrevista"),
+          text("referencia", "Referido por"),
+          text("informante", "Quién aporta la información"),
+          area("consentimiento", "Consentimiento, asentimiento y acuerdos de confidencialidad"),
         ]),
         group("Motivo de consulta", [
           area("consulta_por", "Motivo de consulta", { wide: true }),
@@ -215,6 +488,9 @@
         ]),
         group("Antecedentes", [
           area("ant_personales", "Antecedentes personales"),
+          area("atenciones_previas", "Atenciones psicológicas o psiquiátricas previas"),
+          area("medicacion_consumo", "Medicación actual y consumo de sustancias"),
+          area("funcionamiento", "Vida familiar, social, académica o laboral"),
           area("ant_familiares", "Antecedentes familiares"),
         ]),
         group("Historia del desarrollo", [
@@ -230,6 +506,18 @@
           area("em_lenguaje", "Lenguaje"),
           area("em_juicio", "Juicio e insight"),
         ]),
+        list("valoraciones_seguridad", "Valoración de seguridad", [
+          date("fecha"), text("profesional", "Profesional responsable"),
+          area("hallazgos", "Ideación suicida, intención, plan y acceso a medios"),
+          area("antecedentes", "Autolesiones e intentos previos"),
+          area("apoyos", "Factores de protección y red de apoyo"),
+          area("valoracion", "Valoración clínica y fundamento"),
+          area("acciones", "Medidas acordadas, derivación y seguimiento"),
+        ]),
+        escala("hamilton", "Escala de ansiedad de Hamilton", itemsHamilton, nivelesHamilton,
+          "Después de la entrevista, el profesional valora la intensidad y frecuencia de cada síntoma."),
+        escala("beck", "Escala de desesperanza de Beck", itemsBeck, respuestasBeck,
+          "La persona indica si cada afirmación es verdadera o falsa en su situación personal."),
         list("pruebas", "Pruebas aplicadas", [date("fecha"), text("prueba", "Prueba"), area("resultado", "Resultado")]),
         group("Impresión diagnóstica", [
           area("impresion_diagnostica", "Impresión diagnóstica", { wide: true }),
@@ -237,7 +525,12 @@
         group("Plan terapéutico", [
           area("plan_terapeutico", "Plan terapéutico", { wide: true }),
         ]),
-        list("notas_sesion", "Notas de sesión", [date("fecha"), area("notas", "Notas")]),
+        list("notas_sesion", "Notas de sesión", [
+          date("fecha"), text("profesional", "Profesional responsable"),
+          area("notas", "Evolución y temas abordados"), area("intervencion", "Intervención realizada"),
+          area("respuesta", "Respuesta a la intervención"), area("acuerdos", "Acuerdos para la próxima sesión"),
+          date("proxima", "Próxima cita"),
+        ]),
         list("seguimientos", "Seguimiento", [date("fecha"), area("notas", "Notas")]),
         firma(),
       ],
@@ -246,15 +539,13 @@
 
   const TYPE_KEYS = Object.keys(TYPES);
 
-  // ---------- Estado ----------
   let currentUser = null;
-  let expedientes = [];       // resumen para la lista
-  let activeId = null;        // id del expediente abierto
-  let activeRecord = null;    // registro completo (aplanado)
-  let mode = "view";          // "view" | "choose" | "new" | "edit"
-  let draft = null;           // datos en edición
+  let expedientes = [];
+  let activeId = null;
+  let activeRecord = null;
+  let mode = "view";
+  let draft = null;
 
-  // ---------- Referencias DOM ----------
   const $ = (id) => document.getElementById(id);
   const gate = $("gate");
   const app = $("app");
@@ -277,7 +568,6 @@
 
   logoImg.addEventListener("error", () => logoSlot.classList.add("no-logo"), { once: true });
 
-  // ---------- Utilidades ----------
   function showToast(message, kind) {
     toast.textContent = message;
     toast.classList.toggle("error", kind === "error");
@@ -302,7 +592,6 @@
 
   const typeOf = (t) => (TYPES[t] ? t : "general");
 
-  // Nombres de todos los campos y secciones que conoce un tipo de expediente.
   function knownKeys(tipo) {
     const keys = new Set();
     for (const b of TYPES[tipo].blocks) {
@@ -321,7 +610,6 @@
     return d;
   }
 
-  // Convierte la fila del servidor en un objeto plano: columnas + secciones + "datos".
   function flatten(row) {
     const tipo = typeOf(row.tipo);
     const m = { id: row.id, tipo, updated_at: row.updated_at };
@@ -329,8 +617,7 @@
     if (tipo === "general") {
       LEGACY_LISTS.forEach((k) => { m[k] = Array.isArray(row[k]) ? row[k] : []; });
     }
-    // Lo que esté guardado pero este formato no muestre se conserva intacto
-    // (en _extra) para que editar un expediente nunca borre información.
+
     const known = knownKeys(tipo);
     m._extra = {};
     if (tipo === "general") {
@@ -341,7 +628,7 @@
     }
     for (const [k, v] of Object.entries(row.datos || {})) {
       if (tipo === "general" && GENERAL_COLUMNS.includes(k)) {
-        // La columna manda; solo se usa lo de "datos" si la columna está vacía.
+
         if (!hasValue(m[k]) && hasValue(v)) m[k] = v;
       } else if (known.has(k)) m[k] = v;
       else m._extra[k] = v;
@@ -349,14 +636,13 @@
     return m;
   }
 
-  // Inverso de flatten: separa lo que va en columnas de lo que va en "datos".
   function buildPayload(d) {
     const payload = { tipo: d.tipo, datos: { ...(d._extra || {}) } };
     const put = (key, value) => {
       if (COLUMN_SCALARS.includes(key)) payload[key] = value;
       else if (d.tipo === "general" && GENERAL_COLUMNS.includes(key)) {
         payload[key] = value;
-        payload.datos[key] = ""; // limpia copias viejas en "datos": la columna es la fuente
+        payload.datos[key] = "";
       }
       else if (d.tipo === "general" && LEGACY_LISTS.includes(key)) payload[key] = value;
       else payload.datos[key] = value;
@@ -379,7 +665,7 @@
       throw new Error("unauthorized");
     }
     let data = null;
-    try { data = await res.json(); } catch { /* sin cuerpo */ }
+    try { data = await res.json(); } catch {  }
     if (!res.ok || !data || data.ok === false) {
       throw new Error((data && data.error) || `http_${res.status}`);
     }
@@ -390,7 +676,6 @@
     window.location.href = "/aula/";
   }
 
-  // ---------- Sesión ----------
   async function checkSession() {
     try {
       const data = await api(API.me);
@@ -405,11 +690,10 @@
   }
 
   logoutBtn.addEventListener("click", async () => {
-    try { await api(API.logout, { method: "POST" }); } catch { /* seguimos igual */ }
+    try { await api(API.logout, { method: "POST" }); } catch {  }
     redirectToLogin();
   });
 
-  // ---------- Lista ----------
   async function loadList() {
     try {
       const data = await api(API.list);
@@ -470,7 +754,6 @@
     renderDetail();
   });
 
-  // ---------- Abrir un expediente ----------
   async function openExpediente(id) {
     activeId = id;
     mode = "view";
@@ -489,7 +772,6 @@
     }
   }
 
-  // ---------- Render del detalle (según el modo) ----------
   function renderDetail() {
     if (mode === "choose") {
       detailEmpty.classList.add("hidden");
@@ -523,7 +805,6 @@
     refreshGrowth();
   }
 
-  // ---------- Selector de tipo ----------
   function renderChooser() {
     const cards = TYPE_KEYS.map((k) => `
       <button type="button" class="type-card" data-type="${k}">
@@ -553,7 +834,6 @@
     });
   }
 
-  // ---------- Curvas de crecimiento OMS ----------
   const growthUI = { ind: "wfa", range: null };
   let growthTimer = null;
 
@@ -572,7 +852,6 @@
     return draft;
   }
 
-  // Escribe en cada registro de "Crecimiento" los valores que calcula la OMS.
   function applyComputed(form, analysis) {
     const block = form.querySelector('.section-block[data-list="crecimiento"]');
     if (!block) return;
@@ -625,7 +904,6 @@
     }
   });
 
-  // ---------- Vista de solo lectura ----------
   function renderViewBlock(block, rec, isFirst) {
     const first = isFirst ? " first" : "";
     if (block.kind === "growth") return renderGrowthBlock(block);
@@ -658,6 +936,7 @@
     const entries = items.length
       ? items.map((item) => `
           <div class="entry-card">
+            ${block.items ? `<strong>${resultadoEscala(block, item)}</strong>` : ""}
             <div class="entry-card-fields">
               ${block.fields.map((f) => `
                 <div class="${f.type === "textarea" || f.wide ? "ef-wide" : ""}">
@@ -701,32 +980,35 @@
     $("deleteBtn").addEventListener("click", () => openConfirm(activeRecord));
   }
 
-  // ---------- Formulario (crear / editar) ----------
   function fieldControl(f, value, attr) {
     const v = escapeHtml(value ?? "");
     if (f.type === "select") {
       const current = String(value ?? "");
       const opts = f.options.map((o) =>
         `<option value="${escapeHtml(o)}"${o === current ? " selected" : ""}>${escapeHtml(o) || "—"}</option>`).join("");
-      return `<select ${attr}="${f.name}">${opts}</select>`;
+      return `<select aria-label="${escapeHtml(f.label)}" ${attr}="${f.name}">${opts}</select>`;
     }
     if (f.type === "textarea") {
-      return `<textarea ${attr}="${f.name}" rows="2">${v}</textarea>`;
+      return `<textarea aria-label="${escapeHtml(f.label)}" ${attr}="${f.name}" rows="2">${v}</textarea>`;
     }
     if (f.computed) {
       return `<input type="text" ${attr}="${f.name}" value="${v}" readonly tabindex="-1" placeholder="automático">`;
     }
-    return `<input type="${f.type}" ${attr}="${f.name}" value="${v}"${f.required ? " required" : ""}${f.inputmode ? ` inputmode="${f.inputmode}"` : ""}${f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : ""}>`;
+    const limites = ["min", "max", "step", "maxlength"].filter(k => f[k] !== undefined)
+      .map(k => ` ${k}="${escapeHtml(f[k])}"`).join("");
+    return `<input aria-label="${escapeHtml(f.label)}"${limites} type="${f.type}" ${attr}="${f.name}" value="${v}"${f.required ? " required" : ""}${f.inputmode ? ` inputmode="${f.inputmode}"` : ""}${f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : ""}>`;
   }
 
   function renderEntryRow(block, item, idx) {
     const fields = block.fields.map((f) => `
       <div class="field entry-field${f.type === "textarea" || f.wide ? " field-wide" : ""}">
         <label>${escapeHtml(f.label)}</label>
+        ${f.hint ? `<small>${escapeHtml(f.hint)}</small>` : ""}
         ${fieldControl(f, item[f.name], "data-field")}
       </div>`).join("");
     return `
       <div class="entry-card" data-idx="${idx}">
+        ${block.items ? `<output data-score aria-live="polite">${resultadoEscala(block, item)}</output>` : ""}
         <div class="entry-card-view">
           <div class="entry-card-edit-grid">${fields}</div>
           <button type="button" class="entry-remove-btn" data-remove="${idx}" title="Eliminar registro" aria-label="Eliminar registro">✕</button>
@@ -763,6 +1045,7 @@
     return `
       <div class="section-block${first}" data-list="${block.key}">
         <h3 class="section-block-title">${escapeHtml(block.title)} <span class="section-count">${items.length}</span></h3>
+        ${block.instructions ? `<p>${escapeHtml(block.instructions)}</p>` : ""}
         <div class="entries-wrap">${items.map((item, idx) => renderEntryRow(block, item, idx)).join("")}</div>
         <button type="button" class="btn-add-entry" data-add="${block.key}">+ Agregar registro</button>
       </div>`;
@@ -791,8 +1074,6 @@
       </form>`;
   }
 
-  // Vuelca lo que hay escrito en pantalla a `draft`, para no perderlo al
-  // volver a dibujar el formulario (agregar / quitar registros).
   function syncDraftFromForm(form) {
     form.querySelectorAll("[data-key]").forEach((el) => {
       draft[el.getAttribute("data-key")] = el.value;
@@ -804,6 +1085,7 @@
         card.querySelectorAll("[data-field]").forEach((el) => {
           item[el.getAttribute("data-field")] = el.value;
         });
+        if (key === "antropometria") item.imc = calcularImc(item.peso, item.talla);
         return item;
       });
     });
@@ -811,8 +1093,27 @@
 
   function wireForm(isNew) {
     const form = $("expedienteForm");
+    form.addEventListener("input", (event) => {
+      if (!event.target.matches('[data-field="peso"], [data-field="talla"]')) return;
+      const card = event.target.closest('[data-list="antropometria"] .entry-card');
+      if (!card) return;
+      card.querySelector('[data-field="imc"]').value = calcularImc(
+        card.querySelector('[data-field="peso"]').value, card.querySelector('[data-field="talla"]').value
+      );
+    });
     form.addEventListener("input", scheduleGrowth);
     form.addEventListener("change", scheduleGrowth);
+
+    form.addEventListener("change", (event) => {
+      const card = event.target.closest(".entry-card");
+      const score = card?.querySelector("[data-score]");
+      if (!score) return;
+      const key = card.closest("[data-list]").dataset.list;
+      const block = TYPES.psicologico.blocks.find(b => b.key === key);
+      const answers = Object.fromEntries(Array.from(card.querySelectorAll("select[data-field]"),
+        el => [el.dataset.field, el.value]));
+      score.textContent = resultadoEscala(block, answers);
+    });
 
     function cancelEdit() {
       mode = "view";
@@ -826,7 +1127,6 @@
     $("cancelBtn").addEventListener("click", cancelEdit);
     $("cancelBtn2").addEventListener("click", cancelEdit);
 
-    // Agregar / quitar registros de las secciones repetibles
     form.addEventListener("click", (ev) => {
       const addBtn = ev.target.closest("[data-add]");
       if (addBtn) {
@@ -888,7 +1188,6 @@
     });
   }
 
-  // ---------- Confirmación de borrado ----------
   let pendingDelete = null;
 
   function openConfirm(rec) {
@@ -922,6 +1221,5 @@
     }
   });
 
-  // ---------- Arranque ----------
   checkSession();
 })();

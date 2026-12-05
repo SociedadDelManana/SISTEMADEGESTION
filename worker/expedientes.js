@@ -1,7 +1,6 @@
 import * as auth from "./auth.js";
 
-// Secciones repetibles históricas de Medicina general. Siguen en sus propias
-// columnas para no tocar los expedientes que ya están guardados.
+
 export const LIST_FIELDS = [
   "antecedentes",
   "alergias",
@@ -14,10 +13,9 @@ export const LIST_FIELDS = [
   "actividades",
 ];
 
-export const TIPOS = ["general", "nino_sano", "psicologico"];
+export const TIPOS = ["general", "nino_sano", "psicologico", "nutricion", "fisioterapia"];
 
-// Columnas propias de Medicina general (existen en la base original).
-// Se guardan en su columna, igual que siempre, con su largo máximo.
+
 const GENERAL_COLUMNS = {
   fecha_consulta: 20,
   hora_inicio_hc: 10,
@@ -27,7 +25,6 @@ const GENERAL_COLUMNS = {
   numero_junta: 50,
 };
 
-// Tope de tamaño del bloque "datos" de un expediente.
 const MAX_DATOS_BYTES = 200 * 1024;
 
 function json(data, status = 200, extraHeaders = {}) {
@@ -56,7 +53,6 @@ function sanitizeText(value, max = 500) {
   return value.trim().slice(0, max);
 }
 
-// La edad puede ser un número (años) o texto corto (ej. "8 meses").
 function normalizeEdad(value) {
   if (value === null || value === undefined) return null;
   const s = String(value).trim().slice(0, 30);
@@ -86,24 +82,23 @@ async function readBody(request) {
 }
 
 export async function handleExpedientesRoutes(request, env, url) {
-  // Toda esta ruta exige una sesión válida (cookie mdm_session httpOnly).
+
   const session = await auth.getSession(env, request);
   if (!session) return json({ ok: false, error: "unauthorized" }, 401);
 
   try {
     return await route(request, env, url, session);
   } catch (err) {
-    // Se ve en `npx wrangler tail`; al navegador solo le llega un error genérico.
+
     console.error("expedientes error:", err && err.message ? err.message : err);
     return json({ ok: false, error: "server_error" }, 500);
   }
 }
 
 async function route(request, env, url, session) {
-  const parts = url.pathname.split("/").filter(Boolean); // ["aula","api","expedientes", ":id"?]
+  const parts = url.pathname.split("/").filter(Boolean);
   const id = parts[3] || null;
 
-  // ---------- LISTAR ----------
   if (!id && request.method === "GET") {
     const { results } = await env.DB.prepare(
       `SELECT id, tipo, nombre, sexo, edad, fecha_nacimiento, dui, consulta_por,
@@ -113,7 +108,6 @@ async function route(request, env, url, session) {
     return json({ ok: true, expedientes: results });
   }
 
-  // ---------- CREAR ----------
   if (!id && request.method === "POST") {
     const body = await readBody(request);
     if (!body) return json({ ok: false, error: "bad_request" }, 400);
@@ -164,14 +158,12 @@ async function route(request, env, url, session) {
     return json({ ok: true, id: newId });
   }
 
-  // ---------- OBTENER UNO ----------
   if (id && request.method === "GET") {
     const row = await env.DB.prepare("SELECT * FROM expedientes WHERE id = ?").bind(id).first();
     if (!row) return json({ ok: false, error: "not_found" }, 404);
     return json({ ok: true, expediente: rowToExpediente(row) });
   }
 
-  // ---------- ACTUALIZAR ----------
   if (id && request.method === "PUT") {
     const body = await readBody(request);
     if (!body) return json({ ok: false, error: "bad_request" }, 400);
@@ -182,7 +174,6 @@ async function route(request, env, url, session) {
     const nombre = sanitizeText(body.nombre, 200);
     if (!nombre) return json({ ok: false, error: "missing_nombre" }, 400);
 
-    // El tipo de un expediente no cambia una vez creado.
     const assignments = ["nombre", "sexo", "edad", "fecha_nacimiento", "dui", "consulta_por"];
     const values = [
       nombre,
@@ -193,8 +184,7 @@ async function route(request, env, url, session) {
       sanitizeText(body.consulta_por, 500),
     ];
 
-    // Columnas de Medicina general: solo se tocan si vienen en la petición
-    // (guardar un expediente de niño sano o psicológico no las modifica).
+
     for (const [c, max] of Object.entries(GENERAL_COLUMNS)) {
       if (body[c] !== undefined) {
         assignments.push(c);
@@ -202,7 +192,6 @@ async function route(request, env, url, session) {
       }
     }
 
-    // Solo se tocan las secciones que realmente vienen en la petición.
     for (const f of LIST_FIELDS) {
       if (body[f] !== undefined) {
         assignments.push(f);
@@ -211,9 +200,9 @@ async function route(request, env, url, session) {
     }
 
     if (body.datos !== undefined) {
-      // MEZCLA con lo ya guardado: un campo que el panel no envía (porque se quitó
-      // del formulario o el navegador tiene una versión vieja) se conserva tal cual.
-      // Para vaciar un campo a propósito, el panel envía "" y eso sí lo sobrescribe.
+
+
+
       const merged = { ...parseJson(existing.datos, {}), ...cleanDatos(body.datos) };
       const datosJson = JSON.stringify(merged);
       if (new TextEncoder().encode(datosJson).length > MAX_DATOS_BYTES) {
@@ -236,7 +225,6 @@ async function route(request, env, url, session) {
     return json({ ok: true });
   }
 
-  // ---------- BORRAR ----------
   if (id && request.method === "DELETE") {
     const existing = await env.DB.prepare("SELECT id FROM expedientes WHERE id = ?").bind(id).first();
     if (!existing) return json({ ok: false, error: "not_found" }, 404);

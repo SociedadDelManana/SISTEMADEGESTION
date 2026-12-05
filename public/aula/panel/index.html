@@ -37,8 +37,6 @@
     </header>
 
     <main class="layout">
-
-      <!-- ---------- Columna: lista ---------- -->
       <section class="list-pane" aria-label="Lista de expedientes">
         <div class="list-pane-head">
           <div class="list-pane-head-row">
@@ -49,6 +47,8 @@
             <option value="">Todos los tipos</option>
             <option value="general">Medicina general</option>
             <option value="nino_sano">Control de niño sano</option>
+            <option value="nutricion">Expediente de nutrición</option>
+            <option value="fisioterapia">Expediente de fisioterapia</option>
             <option value="psicologico">Expediente psicológico</option>
           </select>
         </div>
@@ -57,8 +57,6 @@
           <ul class="expediente-list" id="expedienteList"></ul>
         </div>
       </section>
-
-      <!-- ---------- Columna: detalle / formulario ---------- -->
       <section class="detail-pane" aria-label="Detalle del expediente">
         <div id="detailEmpty" class="detail-empty">
           <p>Selecciona un expediente de la lista o crea uno nuevo.</p>
@@ -68,8 +66,6 @@
 
     </main>
   </div>
-
-  <!-- Diálogo de confirmación de borrado -->
   <div id="confirmDialog" class="dialog-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="dialog">
       <h2 id="confirmTitle">Eliminar expediente</h2>

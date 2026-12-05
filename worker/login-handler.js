@@ -31,7 +31,7 @@ export async function handleLoginRoutes(request, env, url) {
     const token = await auth.createSession(env, validUser);
 
     return json(
-      { ok: true, redirect: "/aula/panel" },
+      { ok: true, redirect: "/aula/panel/" },
       200,
       { "Set-Cookie": auth.sessionCookie(token) }
     );

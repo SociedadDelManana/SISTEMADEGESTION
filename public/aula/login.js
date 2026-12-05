@@ -13,23 +13,12 @@
   const toggleBtn = document.getElementById("toggleVisibility");
   const logoImg = document.getElementById("logoImg");
   const logoSlot = document.getElementById("logoSlot");
-  const bg = document.getElementById("bg");
 
   // Si aún no han puesto el logo en assets/logo.png, se muestra un
   // placeholder circular con las iniciales en vez de un ícono roto.
   logoImg.addEventListener("error", () => {
     logoSlot.classList.add("no-logo");
   }, { once: true });
-
-  // Igual para el fondo: si assets/fondo.jpg no existe, se mantiene el
-  // degradado clínico definido en login.css (no rompe el diseño).
-  (() => {
-    const probe = new Image();
-    probe.onerror = () => {
-      bg.style.backgroundImage = "";
-    };
-    probe.src = "assets/fondo.jpg";
-  })();
 
   toggleBtn.addEventListener("click", () => {
     const isPassword = passwordInput.type === "password";
@@ -75,7 +64,7 @@
 
       if (response.ok && data && data.ok) {
         setStatus("Acceso verificado. Redirigiendo…", "ok");
-        window.location.href = data.redirect || "/aula/panel";
+        window.location.href = data.redirect || "/aula/panel/";
         return;
       }
 

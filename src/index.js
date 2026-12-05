@@ -5,6 +5,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/") {
+      return Response.redirect(new URL("/aula/", url), 302);
+    }
+
     // Rutas de expedientes (necesitan D1 configurado — ver EXPEDIENTES.md)
     if (url.pathname.startsWith("/aula/api/expedientes")) {
       return handleExpedientesRoutes(request, env, url);
